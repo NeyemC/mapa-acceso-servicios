@@ -1,22 +1,23 @@
 # Mapa de acceso a servicios básicos
 
-Cuánto hay que caminar desde cada manzana hasta los servicios básicos, y a cuántas personas les quedan lejos. Parte por los consultorios y las plazas de Iquique y Alto Hospicio, con datos públicos y código abierto.
+Cuánto hay que caminar desde cada manzana hasta los servicios básicos, y a cuántas personas les quedan lejos. Mide consultorios, plazas, colegios y jardines en Iquique y Alto Hospicio, con datos públicos y código abierto.
 
 Desarrollado por Neyem Cares ([NeyemC](https://github.com/NeyemC)), con apoyo de inteligencia artificial (Claude) para programar y documentar.
 
-![Distancia al consultorio más cercano por manzana en Iquique y Alto Hospicio](docs/mapa.png)
+![Cuántos de cuatro estándares de cercanía cumple cada manzana de Iquique y Alto Hospicio](docs/mapa.png)
 
 ## Primeros resultados
 
-Personas que viven más lejos que el estándar, caminando por las calles:
+Personas que viven **más lejos** que el estándar, caminando por las calles:
 
-| | Consultorio (1.500 m) | Plaza o parque (400 m), provisorio |
-|---|---:|---:|
-| Alto Hospicio | 40.542 (30 %) | 75.432 (55 %) |
-| Iquique | 39.593 (21 %) | 86.579 (46 %) |
-| **Ambas** | **80.135 (24 %)** | **162.011 (50 %)** |
+| Servicio | Estándar | Alto Hospicio | Iquique | Ambas |
+|---|---:|---:|---:|---:|
+| Consultorio | 1.500 m | 30 % | 21 % | 24 % |
+| Plaza o parque | 400 m | 38 % | 14 % | 24 % |
+| Colegio con básica | 1.000 m | 22 % | 5 % | 12 % |
+| Jardín o parvularia | 400 m | 60 % | 32 % | 43 % |
 
-> **El dato de plazas es provisorio.** Usa las que figuran en OpenStreetMap: si una plaza no está dibujada, aquí falta. Falta contrastarlo con el catastro del INE.
+El **53 %** de las personas en Iquique y el **36 %** en Alto Hospicio vive cerca de los cuatro. En Alto Hospicio, un 16 % (22.360 personas) no tiene ninguno a la distancia recomendada; en Iquique, un 1 %.
 
 Los estándares son los que propuso el Consejo Nacional de Desarrollo Urbano (CNDU). El cálculo cubre a 327.311 personas, cerca del 96 % de ambas comunas.
 
@@ -43,6 +44,9 @@ Pruebas: `pip install pytest` y luego `pytest`.
 
 - **No considera** pendientes, rejas, cruces peligrosos ni estado de las veredas.
 - **Cerca no significa disponible.** No mide horas, capacidad ni dónde está inscrita cada persona.
+- **Los jardines de Junji e Integra son de 2021.** No hay una lista más nueva con la ubicación de todos.
+- **Los porcentajes son sobre toda la población,** no solo niños o personas mayores.
+- **Incluye colegios y jardines particulares,** que no están al alcance de todos.
 - **Una plaza cuenta aunque esté en mal estado** o no tenga vegetación.
 - **Solo CESFAM y CECOSF.** No incluye hospitales, SAPU, SAR ni postas rurales.
 - **Faltan** las localidades rurales y las manzanas cuya población no aparece en los datos.
@@ -53,16 +57,20 @@ El método y sus alternativas están en [`docs/metodo.md`](docs/metodo.md).
 ## Lo que viene
 
 - [x] Rutas por las calles de OpenStreetMap
-- [ ] Contrastar las plazas con el catastro del INE
-- [ ] Jardines infantiles y colegios con básica
-- [ ] Resumen por manzana: cuántos estándares cumple
+- [x] Plazas del catastro del INE
+- [x] Colegios con básica y jardines
+- [x] Resumen por manzana: cuántos estándares cumple
+- [ ] Población por edad: niños para jardines y colegios, personas mayores para salud
+- [ ] Actualizar los jardines de Junji e Integra
 - [ ] Más comunas y regiones
 
 ## Fuentes y licencias
 
 - **Manzanas y población:** INE, Censo de Población y Vivienda 2024, tomadas del [mapa socioeconómico abierto](https://github.com/NeyemC/mapa-socioeconomico-abierto) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es)).
 - **Consultorios:** Minsal (DEIS), directorio de establecimientos de salud (CC0), publicado por [chile-hub](https://github.com/cortega26/chile-hub).
-- **Calles y plazas:** © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), 27 de diciembre de 2026 ([ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)).
+- **Plazas y parques:** INE, Catastro de Áreas Verdes 2024 (CC BY-SA 4.0).
+- **Colegios y jardines:** Mineduc, [directorio de establecimientos 2026](https://datosabiertos.mineduc.cl/directorio-de-establecimientos-educacionales/) y [educación parvularia 2021](https://geoportal.cl/geoportal/catalog/35553/Establecimientos%20Educaci%C3%B3n%20Parvularia).
+- **Calles:** © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), 27 de diciembre de 2026 ([ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)).
 - **Estándares:** [CNDU](https://cndt.cl/wp-content/uploads/2024/03/Sistema-de-Indicadores-y-Estandares-de-Calidad-de-Vida-Urbana-1.pdf).
 
-Código con licencia [MIT](LICENSE). El extracto de `datos/osm/` conserva la licencia ODbL. Los resultados de `datos/acceso.csv` y `sitio/` se comparten con CC BY-SA 4.0. Ninguna de estas instituciones respalda el proyecto.
+Código con licencia [MIT](LICENSE). El extracto de `datos/osm/` conserva la licencia ODbL y los de `datos/entrada/`, la de su fuente. Los resultados de `datos/acceso.csv` y `sitio/` se comparten con CC BY-SA 4.0. Ninguna de estas instituciones respalda el proyecto.

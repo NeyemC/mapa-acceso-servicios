@@ -2,7 +2,7 @@
 
 ## Desde dónde se mide
 
-Desde el **centroide** de cada manzana, llevado a la calle más próxima. El indicador oficial del SIEDU también parte del centro geométrico de la manzana. El tramo entre el centroide y la calle no se suma: en la mitad de las manzanas pobladas mide 22 m o menos. En nueve manzanas de una caleta, con 942 personas, la calle descargada más próxima está a más de 250 m; quedan lejos de todos modos.
+Desde el **centroide** de cada manzana, llevado a la calle más próxima. El indicador oficial del SIEDU también parte del centro geométrico de la manzana. El tramo entre el centroide y la calle no se suma: en la mitad de las manzanas pobladas mide 22 m o menos. En nueve manzanas de una caleta, con 942 personas, la calle descargada más próxima está a más de 250 m: ahí se usa la línea recta aumentada en 26 %, que es el desvío típico del resto.
 
 El punto de partida importa. En una prueba previa, que caminaba por los espacios entre manzanas, el porcentaje a más de 1.500 m de un consultorio iba de 17 % con el punto más cercano del contorno a 30 % con el más lejano. Con el centroide era 26 %.
 
@@ -28,9 +28,28 @@ También depende del corte: con 1.450 m sería 26,2 % y con 1.550 m, 22,6 %.
 ## Servicios
 
 - **Consultorios:** CESFAM y CECOSF vigentes, según el directorio del Minsal. La distancia llega hasta la calle frente al punto del directorio.
-- **Plazas:** áreas `park` y `playground` de OpenStreetMap, de 450 m² o más (el mínimo que usa el INE para una plaza) y sin acceso privado. Incluye parques grandes. La distancia llega al punto más próximo del contorno que tenga una calle a 30 m o menos. Son 98.
+- **Plazas:** plazas y parques de uso público del Catastro de Áreas Verdes 2024 del INE, desde 450 m². Son 247. La distancia llega al punto más próximo del contorno que tenga una calle a 30 m o menos.
+- **Colegios:** establecimientos que funcionan y tienen alumnos en básica regular, según el directorio 2026 del Mineduc. Son 88, incluidos los particulares.
+- **Educación inicial:** los 74 colegios del mismo directorio con alumnos de parvularia, más 55 jardines de Junji e Integra de la capa de 2021.
 
-El INE tiene un catastro de áreas verdes de 2024. Todavía no se ha comparado con estas plazas.
+Un servicio a más de 250 m de la red, como una escuela de caleta, no se lleva a la calle más próxima, porque aparecería en la ciudad.
+
+### Por qué las plazas del INE y no las de OpenStreetMap
+
+OpenStreetMap tiene 98 áreas comparables y 179 de las 263 del INE no están ahí. Usarlo duplicaba el problema:
+
+| Plazas que se usan | A más de 400 m |
+|---|---:|
+| OpenStreetMap | 49,5 % |
+| **INE, uso público** | **24,0 %** |
+| INE, incluidas 16 de uso privado | 21,7 % |
+| INE público y OpenStreetMap juntos | 23,2 % |
+
+El INE hizo el catastro con imágenes satelitales, sin verificación sistemática en terreno, y no evalúa la calidad.
+
+## Resumen por manzana
+
+Cuenta cuántos de los cuatro estándares se cumplen, todos con el mismo peso. Es un corte duro: 390 m cumple y 410 m no.
 
 ## Revisión de calles faltantes
 
@@ -45,7 +64,7 @@ El INE tiene un catastro de áreas verdes de 2024. Todavía no se ha comparado c
 | Educación básica | 1.000 m |
 | Salud primaria | 1.500 m |
 
-Propuestos por el CNDU. Hoy se usan los de salud primaria y plazas.
+Propuestos por el CNDU.
 
 ## Actualizar OpenStreetMap
 
@@ -59,3 +78,13 @@ curl --fail -A "mapa-acceso-servicios/0.1 (https://github.com/NeyemC)" \
 ```
 
 Luego se comprime con `gzip` y se cambia la ruta `OSM` en `scripts/calcular_acceso.py`.
+
+## Rehacer las otras entradas
+
+`datos/entrada/` guarda solo las filas y columnas que se usan. Para rehacerla, baja y descomprime en una carpeta:
+
+- [Catastro de Áreas Verdes 2024](https://www.ine.gob.cl/herramientas/portal-de-mapas/geodatos-abiertos), del INE: Cartografía > Dinámica territorial > Catastros de áreas verdes
+- [Directorio de establecimientos 2026](https://datosabiertos.mineduc.cl/directorio-de-establecimientos-educacionales/), del Mineduc
+- [Establecimientos de educación parvularia](https://geoportal.cl/geoportal/catalog/35553/Establecimientos%20Educaci%C3%B3n%20Parvularia), del Mineduc
+
+Luego corre `python3 scripts/extraer_fuentes.py CARPETA`.

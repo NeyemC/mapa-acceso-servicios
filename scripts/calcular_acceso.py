@@ -1,4 +1,4 @@
-"""Paso 2. Distancia caminando desde cada manzana al consultorio y a la plaza más cercanos.
+"""Paso 2. Distancia caminando desde cada manzana a los cuatro servicios básicos.
 
 El método está en docs/metodo.md.
 """
@@ -14,14 +14,17 @@ import shapely
 from pmtiles.reader import MmapSource, Reader
 from shapely.geometry import shape
 
-from red import METROS, Red, accesos, areas_verdes, leer_osm, tramos
+from red import METROS, Red, accesos, leer_osm, tramos
 
 RAIZ = Path(__file__).resolve().parents[1]
 OSM = RAIZ / "datos" / "osm" / "iquique_alto_hospicio_2026-12-27.json.gz"
 COMUNAS = {1101: "Iquique", 1107: "Alto Hospicio"}
 CAJA = (-70.20, -20.40, -70.03, -20.15)
-ESTANDAR_SALUD = 1500     # metros, propuestas del CNDU
-ESTANDAR_PLAZA = 400
+ENTRADA = RAIZ / "datos" / "entrada"
+LEJOS_DE_LA_RED = 250     # metros; más allá, el punto no se lleva a la calle más próxima
+DESVIO = 1.26             # ruta típica / línea recta
+# Distancia máxima en metros propuesta por el CNDU.
+ESTANDARES = {"salud": 1500, "plaza": 400, "basica": 1000, "inicial": 400}
 SEMILADO = 20037508.342789244
 
 
@@ -76,6 +79,39 @@ def leer_consultorios(ruta: Path) -> gpd.GeoDataFrame:
         crs=4326).to_crs(METROS)
 
 
+def puntos(d: pd.DataFrame) -> gpd.GeoDataFrame:
+    return gpd.GeoDataFrame(d[["nombre"]].reset_index(drop=True),
+                            geometry=gpd.points_from_xy(d["lon"], d["lat"]), crs=4326).to_crs(METROS)
+
+
+def leer_plazas() -> gpd.GeoDataFrame:
+    """Plazas y parques de uso público del catastro del INE."""
+    g = gpd.read_file(ENTRADA / "plazas_ine_2024.geojson").to_crs(METROS)
+    return g[g["uso"] == "PÚBLICO"].reset_index(drop=True)
+
+
+def leer_educacion() -> tuple[gpd.GeoDataFrame, gpd.GeoDataFrame]:
+    """Colegios con básica regular, y todo lo que imparte educación inicial (jardines y colegios)."""
+    colegios = pd.read_csv(ENTRADA / "colegios_2026.csv")
+    jardines = pd.read_csv(ENTRADA / "jardines_2021.csv")
+    inicial = pd.concat([colegios[colegios["parvularia"] > 0], jardines])
+    return puntos(colegios[colegios["basica"] > 0]), puntos(inicial)
+
+
+def a_cada_servicio(m: gpd.GeoDataFrame, s: gpd.GeoDataFrame, red: Red) -> np.ndarray:
+    """Metros desde cada manzana (columnas) hasta cada servicio (filas); infinito si no se puede medir.
+
+    Un servicio lejos de la red (una caleta fuera del área descargada) no se lleva a la calle más
+    próxima, porque aparecería en la ciudad. Donde la manzana está lejos de la red, se usa la línea recta.
+    """
+    centro = m.centroid
+    origen, destino = red.ubicar(centro), red.ubicar(s.geometry)
+    recta = np.array([centro.distance(p) for p in s.geometry]) * DESVIO
+    d = np.array([red.distancias(origen, destino.iloc[[i]]) if destino["a_la_calle"].iloc[i] <= LEJOS_DE_LA_RED
+                  else np.full(len(m), np.inf) for i in range(len(s))])
+    return np.where(origen["a_la_calle"].to_numpy() > LEJOS_DE_LA_RED, recta, d)
+
+
 def resumen(d: pd.DataFrame, columna: str, estandar: int) -> dict:
     lejos = d.loc[d[columna] > estandar, "personas"].sum()
     return {"personas": int(d["personas"].sum()), "lejos": int(lejos),
@@ -84,31 +120,37 @@ def resumen(d: pd.DataFrame, columna: str, estandar: int) -> dict:
 
 def main() -> None:
     m = leer_manzanas(RAIZ / "fuentes" / "manzanas_r01.pmtiles")
-    s = leer_consultorios(RAIZ / "fuentes" / "salud.parquet")
-    osm = leer_osm(OSM)
-    red = Red(tramos(osm))
-    verdes = areas_verdes(osm)
-
+    red = Red(tramos(leer_osm(OSM)))
     origen = red.ubicar(m.centroid)
-    destino = red.ubicar(s.geometry)
-    a_cada_uno = np.array([red.distancias(origen, destino.iloc[[i]]) for i in range(len(s))])
     m["comuna"] = m["cut"].map(COMUNAS)
-    m["salud_m"] = a_cada_uno.min(0).round(1)
-    m["consultorio"] = s["nombre"].values[a_cada_uno.argmin(0)]
-    m["plaza_m"] = red.distancias(origen, accesos(verdes, red)).round(1)
+
+    consultorios, plazas = leer_consultorios(RAIZ / "fuentes" / "salud.parquet"), leer_plazas()
+    basica, inicial = leer_educacion()
+    for clave, s in (("salud", consultorios), ("basica", basica), ("inicial", inicial)):
+        d = a_cada_servicio(m, s, red)
+        m[f"{clave}_m"], m[clave] = d.min(0).round(1), s["nombre"].values[d.argmin(0)]
+        s.to_parquet(RAIZ / "fuentes" / f"{clave}.puntos.parquet")
+    recta = m.centroid.distance(plazas.union_all()) * DESVIO
+    m["plaza_m"] = np.where(origen["a_la_calle"] > LEJOS_DE_LA_RED, recta,
+                            red.distancias(origen, accesos(plazas, red))).round(1)
+    m["cumple"] = sum((m[f"{k}_m"] <= e).astype(int) for k, e in ESTANDARES.items())
     m["a_la_calle_m"] = origen["a_la_calle"].round().values
 
-    m[["id", "comuna", "personas", "salud_m", "consultorio", "plaza_m", "a_la_calle_m"]].sort_values("id").to_csv(
-        RAIZ / "datos" / "acceso.csv", index=False)
+    columnas = ["id", "comuna", "personas", "cumple", "salud_m", "salud", "plaza_m", "basica_m", "basica",
+                "inicial_m", "inicial", "a_la_calle_m"]
+    m[columnas].sort_values("id").to_csv(RAIZ / "datos" / "acceso.csv", index=False)
     m.to_parquet(RAIZ / "fuentes" / "acceso.parquet")
-    s.to_parquet(RAIZ / "fuentes" / "consultorios.parquet")
-    verdes.to_parquet(RAIZ / "fuentes" / "verdes.parquet")
+    plazas.to_parquet(RAIZ / "fuentes" / "plazas.parquet")
 
     print(f"Red: {red.largo.sum() / 1000:.0f} km, {100 * red.descartado:.1f} % descartado por no estar conectado")
-    print(f"{len(s)} consultorios, {len(verdes)} plazas y parques")
-    for servicio, columna, estandar in (("Consultorio", "salud_m", ESTANDAR_SALUD), ("Plaza", "plaza_m", ESTANDAR_PLAZA)):
-        for nombre, g in [("Total", m), *m.groupby("comuna")]:
-            print(servicio, nombre, resumen(g, columna, estandar))
+    print(f"{len(consultorios)} consultorios, {len(plazas)} plazas, {len(basica)} con básica, {len(inicial)} con inicial")
+    grupos = [("Total", m), *m.groupby("comuna")]
+    for clave, estandar in ESTANDARES.items():
+        for nombre, g in grupos:
+            print(clave, nombre, resumen(g, f"{clave}_m", estandar))
+    for nombre, g in grupos:
+        por = g.groupby("cumple")["personas"].sum()
+        print("Estándares que cumple,", nombre, (100 * por / por.sum()).round(1).to_dict(), por.to_dict())
 
 
 if __name__ == "__main__":

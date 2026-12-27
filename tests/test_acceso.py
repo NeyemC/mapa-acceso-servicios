@@ -8,7 +8,7 @@ from pyproj import Transformer
 from shapely.geometry import Point, box
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from calcular_acceso import resumen  # noqa: E402
+from calcular_acceso import a_cada_servicio, resumen  # noqa: E402
 from red import METROS, Red, accesos, areas_verdes, tramos  # noqa: E402
 from revisar_calles import entre_manzanas  # noqa: E402
 
@@ -68,3 +68,11 @@ def test_entre_manzanas_rodea_un_muro():
     m = gpd.GeoDataFrame(geometry=[box(0, 190, 20, 210), box(50, 0, 70, 400)], crs=METROS)
     s = gpd.GeoDataFrame({"nombre": ["A"]}, geometry=[Point(110, 200)], crs=METROS)
     assert entre_manzanas(m, s)["metros"][0] > 350
+
+
+def test_servicio_fuera_de_la_red_no_aparece_en_la_ciudad():
+    casa = gpd.GeoDataFrame(geometry=[box(X - 5, Y - 5, X + 5, Y + 5)], crs=METROS)
+    s = gpd.GeoDataFrame(geometry=puntos((0, 100), (0, -5000)))
+    d = a_cada_servicio(casa, s, Red(tramos(U)))
+    assert d[0, 0] == pytest.approx(100, abs=1)
+    assert d[1, 0] == float("inf")

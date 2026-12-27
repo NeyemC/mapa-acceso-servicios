@@ -48,7 +48,7 @@ def entre_manzanas(manzanas: gpd.GeoDataFrame, servicios: gpd.GeoDataFrame) -> p
 
 def main() -> None:
     m = gpd.read_parquet(RAIZ / "fuentes" / "acceso.parquet")
-    s = gpd.read_parquet(RAIZ / "fuentes" / "consultorios.parquet")
+    s = gpd.read_parquet(RAIZ / "fuentes" / "salud.puntos.parquet")
     m["entre_manzanas"] = entre_manzanas(m, s)["metros"]
     m["diferencia"] = m["salud_m"] - m["entre_manzanas"]
     raras = m[(m["personas"] > 0) & (m["diferencia"].abs() > DIFERENCIA)]
