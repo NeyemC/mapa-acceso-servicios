@@ -4,6 +4,8 @@ Cuánto hay que caminar desde cada manzana hasta los servicios básicos, y a cu�
 
 Desarrollado por Neyem Cares ([NeyemC](https://github.com/NeyemC)), con apoyo de inteligencia artificial (Claude) para programar y documentar.
 
+**[Ver el mapa](https://neyemc.github.io/mapa-acceso-servicios/)**
+
 ![Cuántos de cuatro estándares de cercanía cumple cada manzana de Iquique y Alto Hospicio](docs/mapa.png)
 
 ## Primeros resultados
@@ -23,7 +25,7 @@ Los estándares son los que propuso el Consejo Nacional de Desarrollo Urbano (CN
 
 ## Usarlo
 
-Para ver el mapa, abre `sitio/index.html` en el navegador. Los datos por manzana están en [`datos/acceso.csv`](datos/acceso.csv).
+El mapa está en [neyemc.github.io/mapa-acceso-servicios](https://neyemc.github.io/mapa-acceso-servicios/). También puedes abrir `sitio/index.html` en el navegador. Los datos por manzana están en [`datos/acceso.csv`](datos/acceso.csv).
 
 Para repetir todo desde las fuentes, con Python 3.11 o superior:
 
