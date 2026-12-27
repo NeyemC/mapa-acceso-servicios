@@ -12,9 +12,9 @@ Personas que viven más lejos que el estándar, caminando por las calles:
 
 | | Consultorio (1.500 m) | Plaza o parque (400 m), provisorio |
 |---|---:|---:|
-| Alto Hospicio | 40.542 (30 %) | 75.418 (55 %) |
-| Iquique | 39.593 (21 %) | 86.579 (45 %) |
-| **Ambas** | **80.135 (24 %)** | **161.997 (49 %)** |
+| Alto Hospicio | 40.542 (30 %) | 75.432 (55 %) |
+| Iquique | 39.593 (21 %) | 86.579 (46 %) |
+| **Ambas** | **80.135 (24 %)** | **162.011 (50 %)** |
 
 > **El dato de plazas es provisorio.** Usa las que figuran en OpenStreetMap: si una plaza no está dibujada, aquí falta. Falta contrastarlo con el catastro del INE.
 
