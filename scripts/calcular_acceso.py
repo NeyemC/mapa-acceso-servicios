@@ -1,6 +1,6 @@
-"""Paso 2. Distancia caminando desde el centroide de cada manzana al consultorio más cercano.
+"""Paso 2. Distancia caminando desde cada manzana al consultorio y a la plaza más cercanos.
 
-Se camina por los espacios entre manzanas (ver docs/metodo.md).
+El método está en docs/metodo.md.
 """
 import gzip
 import math
@@ -12,20 +12,16 @@ import numpy as np
 import pandas as pd
 import shapely
 from pmtiles.reader import MmapSource, Reader
-from rasterio.features import rasterize
-from rasterio.transform import from_origin
-from scipy.ndimage import distance_transform_edt
 from shapely.geometry import shape
-from skimage.graph import MCP_Geometric
+
+from red import METROS, Red, accesos, areas_verdes, leer_osm, tramos
 
 RAIZ = Path(__file__).resolve().parents[1]
-METROS = 32719            # UTM 19 sur
+OSM = RAIZ / "datos" / "osm" / "iquique_alto_hospicio_2026-12-27.json.gz"
 COMUNAS = {1101: "Iquique", 1107: "Alto Hospicio"}
 CAJA = (-70.20, -20.40, -70.03, -20.15)
-ESTANDAR_SALUD = 1500     # metros, propuesta del CNDU
-CELDA = 4                 # metros por lado
-MAX_A_MANZANA = 120       # más lejos de una manzana se asume que no se camina
-DESVIO = 1.26             # ruta típica / línea recta; solo para manzanas sin ruta
+ESTANDAR_SALUD = 1500     # metros, propuestas del CNDU
+ESTANDAR_PLAZA = 400
 SEMILADO = 20037508.342789244
 
 
@@ -80,53 +76,39 @@ def leer_consultorios(ruta: Path) -> gpd.GeoDataFrame:
         crs=4326).to_crs(METROS)
 
 
-def distancias(manzanas: gpd.GeoDataFrame, servicios: gpd.GeoDataFrame) -> pd.DataFrame:
-    """Metros caminando desde el centroide (llevado a la calle más próxima) al servicio más cercano."""
-    x0, y0, x1, y1 = manzanas.total_bounds + np.array([-200, -200, 200, 200])
-    nx, ny = int((x1 - x0) / CELDA), int((y1 - y0) / CELDA)
-    # Se encoge 1 m cada manzana para no cerrar los pasajes angostos.
-    ocupado = rasterize(((g, 1) for g in manzanas.buffer(-1) if not g.is_empty), (ny, nx),
-                        transform=from_origin(x0, y1, CELDA, CELDA), dtype="uint8")
-    calle = (ocupado == 0) & (distance_transform_edt(ocupado == 0) * CELDA <= MAX_A_MANZANA)
-    costo = np.where(calle, 1.0, -1.0)
-    cercana = distance_transform_edt(~calle, return_distances=False, return_indices=True)
-
-    def celdas(puntos):
-        f = np.clip(((y1 - puntos.y) / CELDA).astype(int), 0, ny - 1)
-        c = np.clip(((puntos.x - x0) / CELDA).astype(int), 0, nx - 1)
-        return cercana[0][f, c], cercana[1][f, c]
-
-    centro = manzanas.centroid
-    origen, destino = celdas(centro), celdas(servicios.geometry)
-    ruta = np.array([MCP_Geometric(costo).find_costs([(f, c)])[0][origen] * CELDA
-                     for f, c in zip(*destino)])
-    recta = np.array([centro.distance(p) for p in servicios.geometry])
-    sin_ruta = np.isinf(ruta.min(0))
-    final = np.where(sin_ruta, recta * DESVIO, ruta)
-    return pd.DataFrame({"metros": final.min(0).round(), "cercano": servicios["nombre"].values[final.argmin(0)],
-                         "sin_ruta": sin_ruta}, index=manzanas.index)
-
-
-def resumen(d: pd.DataFrame, estandar: int = ESTANDAR_SALUD) -> dict:
-    lejos = d.loc[d["metros"] > estandar, "personas"].sum()
+def resumen(d: pd.DataFrame, columna: str, estandar: int) -> dict:
+    lejos = d.loc[d[columna] > estandar, "personas"].sum()
     return {"personas": int(d["personas"].sum()), "lejos": int(lejos),
-            "pct": 100 * lejos / d["personas"].sum()}
+            "pct": round(float(100 * lejos / d["personas"].sum()), 1)}
 
 
 def main() -> None:
     m = leer_manzanas(RAIZ / "fuentes" / "manzanas_r01.pmtiles")
     s = leer_consultorios(RAIZ / "fuentes" / "salud.parquet")
-    m = m.join(distancias(m, s))
+    osm = leer_osm(OSM)
+    red = Red(tramos(osm))
+    verdes = areas_verdes(osm)
+
+    origen = red.ubicar(m.centroid)
+    destino = red.ubicar(s.geometry)
+    a_cada_uno = np.array([red.distancias(origen, destino.iloc[[i]]) for i in range(len(s))])
     m["comuna"] = m["cut"].map(COMUNAS)
-    (RAIZ / "datos").mkdir(exist_ok=True)
-    m[["id", "comuna", "personas", "metros", "cercano", "sin_ruta"]].sort_values("id").to_csv(
-        RAIZ / "datos" / "acceso_salud.csv", index=False)
-    m.to_parquet(RAIZ / "fuentes" / "acceso_salud.parquet")
+    m["salud_m"] = a_cada_uno.min(0).round(1)
+    m["consultorio"] = s["nombre"].values[a_cada_uno.argmin(0)]
+    m["plaza_m"] = red.distancias(origen, accesos(verdes, red)).round(1)
+    m["a_la_calle_m"] = origen["a_la_calle"].round().values
+
+    m[["id", "comuna", "personas", "salud_m", "consultorio", "plaza_m", "a_la_calle_m"]].sort_values("id").to_csv(
+        RAIZ / "datos" / "acceso.csv", index=False)
+    m.to_parquet(RAIZ / "fuentes" / "acceso.parquet")
     s.to_parquet(RAIZ / "fuentes" / "consultorios.parquet")
-    print("Total", resumen(m))
-    for comuna, g in m.groupby("comuna"):
-        print(comuna, resumen(g))
-    print("Consultorios:", len(s), "| manzanas sin ruta:", int(m["sin_ruta"].sum()))
+    verdes.to_parquet(RAIZ / "fuentes" / "verdes.parquet")
+
+    print(f"Red: {red.largo.sum() / 1000:.0f} km, {100 * red.descartado:.1f} % descartado por no estar conectado")
+    print(f"{len(s)} consultorios, {len(verdes)} plazas y parques")
+    for servicio, columna, estandar in (("Consultorio", "salud_m", ESTANDAR_SALUD), ("Plaza", "plaza_m", ESTANDAR_PLAZA)):
+        for nombre, g in [("Total", m), *m.groupby("comuna")]:
+            print(servicio, nombre, resumen(g, columna, estandar))
 
 
 if __name__ == "__main__":

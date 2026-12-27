@@ -3,37 +3,68 @@ from pathlib import Path
 
 import geopandas as gpd
 import pandas as pd
+import pytest
+from pyproj import Transformer
 from shapely.geometry import Point, box
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from calcular_acceso import METROS, distancias, resumen  # noqa: E402
+from calcular_acceso import resumen  # noqa: E402
+from red import METROS, Red, accesos, areas_verdes, tramos  # noqa: E402
+from revisar_calles import entre_manzanas  # noqa: E402
+
+A_GRADOS = Transformer.from_crs(METROS, 4326, always_xy=True)
+X, Y = 381000, 7760000
 
 
-def servicio(x, y):
-    return gpd.GeoDataFrame({"nombre": ["A"]}, geometry=[Point(x, y)], crs=METROS)
+def via(nodos, tipo="residential", **otras):
+    """Calle inventada: {número de nodo: (x, y) en metros}."""
+    puntos = [A_GRADOS.transform(X + x, Y + y) for x, y in nodos.values()]
+    return {"type": "way", "nodes": list(nodos), "tags": {"highway": tipo, **otras},
+            "geometry": [{"lon": a, "lat": b} for a, b in puntos]}
 
 
-def test_rodea_las_manzanas():
-    # Un muro de 400 m separa el origen del servicio: hay que rodearlo.
-    m = gpd.GeoDataFrame(geometry=[box(0, 190, 20, 210), box(50, 0, 70, 400)], crs=METROS)
-    d = distancias(m, servicio(110, 200))
-    assert d["metros"][0] > 350
-    assert not d["sin_ruta"][0]
+def puntos(*xy):
+    return gpd.GeoSeries([Point(X + x, Y + y) for x, y in xy], crs=METROS)
 
 
-def test_camino_directo():
-    m = gpd.GeoDataFrame(geometry=[box(0, 0, 20, 20), box(150, 0, 170, 20)], crs=METROS)
-    # Según a qué lado de la manzana quede la calle más próxima, son 80 o cerca de 120 m.
-    assert 75 < distancias(m, servicio(100, 10))["metros"][0] < 125
+# Una U: de (0, 0) a (100, 0) hay que subir 200 m, cruzar 100 y bajar 200.
+U = [via({1: (0, 0), 2: (0, 200), 3: (100, 200), 4: (100, 0)})]
+
+
+def metros(vias, origen, destino):
+    r = Red(tramos(vias))
+    return r.distancias(r.ubicar(puntos(origen)), r.ubicar(puntos(*destino)))[0]
+
+
+def test_sigue_las_calles():
+    assert metros(U, (0, 0), [(100, 0)]) == pytest.approx(500, abs=1)
+
+
+def test_no_usa_autopistas():
+    atajo = via({1: (0, 0), 4: (100, 0)}, "motorway")
+    assert metros(U + [atajo], (0, 0), [(100, 0)]) == pytest.approx(500, abs=1)
+
+
+def test_mismo_tramo_y_el_mas_cercano():
+    assert metros(U, (0, 50), [(0, 90)]) == pytest.approx(40, abs=1)
+    assert metros(U, (0, 50), [(100, 0), (0, 150)]) == pytest.approx(100, abs=1)
+
+
+def test_plaza_minima_y_privada():
+    def plaza(lado, **otras):
+        e = via({1: (0, 0), 2: (lado, 0), 3: (lado, lado), 4: (0, lado), 1.5: (0, 0)})
+        return {**e, "tags": {"leisure": "park", **otras}}
+    v = areas_verdes([plaza(30), plaza(20), plaza(40, access="private")])
+    assert v["m2"].tolist() == [pytest.approx(900, abs=5)]
+    assert len(accesos(v, Red(tramos(U)))) > 0
 
 
 def test_resumen_pondera_por_personas():
-    d = pd.DataFrame({"personas": [30, 10], "metros": [1500, 1501]})
-    assert resumen(d) == {"personas": 40, "lejos": 10, "pct": 25.0}
+    d = pd.DataFrame({"personas": [30, 10], "m": [1500, 1500.4]})
+    assert resumen(d, "m", 1500) == {"personas": 40, "lejos": 10, "pct": 25.0}
 
 
-def test_sin_ruta_usa_linea_recta_aumentada():
-    # A más de 120 m de toda manzana no se camina: los dos lados quedan separados.
-    m = gpd.GeoDataFrame(geometry=[box(0, 0, 20, 20), box(600, 0, 620, 20)], crs=METROS)
-    d = distancias(m, servicio(590, 10))
-    assert d["sin_ruta"][0] and abs(d["metros"][0] - 580 * 1.26) < 2
+def test_entre_manzanas_rodea_un_muro():
+    m = gpd.GeoDataFrame(geometry=[box(0, 190, 20, 210), box(50, 0, 70, 400)], crs=METROS)
+    s = gpd.GeoDataFrame({"nombre": ["A"]}, geometry=[Point(110, 200)], crs=METROS)
+    assert entre_manzanas(m, s)["metros"][0] > 350
