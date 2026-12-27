@@ -25,7 +25,9 @@ Los estándares son los que propuso el Consejo Nacional de Desarrollo Urbano (CN
 
 ## Usarlo
 
-El mapa está en [neyemc.github.io/mapa-acceso-servicios](https://neyemc.github.io/mapa-acceso-servicios/). También puedes abrir `sitio/index.html` en el navegador. Los datos por manzana están en [`datos/acceso.csv`](datos/acceso.csv).
+El mapa está en [neyemc.github.io/mapa-acceso-servicios](https://neyemc.github.io/mapa-acceso-servicios/). Se puede ver como informe o a pantalla completa; este enlace la abre directo: [vista completa](https://neyemc.github.io/mapa-acceso-servicios/?vista=completa).
+
+Para verlo en tu computador, corre `python3 -m http.server --directory sitio` y abre `http://localhost:8000`. Los datos por manzana están en [`datos/acceso.csv`](datos/acceso.csv).
 
 Para repetir todo desde las fuentes, con Python 3.11 o superior:
 
@@ -36,7 +38,7 @@ pip install -r requirements.txt
 
 python3 scripts/descargar_datos.py    # 1. baja las fuentes
 python3 scripts/calcular_acceso.py    # 2. calcula las distancias
-python3 scripts/generar_mapa.py       # 3. genera la página
+python3 scripts/generar_mapa.py       # 3. escribe los datos de la página
 python3 scripts/revisar_calles.py     #    opcional: busca manzanas donde a OSM le podrían faltar calles
 ```
 
@@ -69,6 +71,7 @@ El método y sus alternativas están en [`docs/metodo.md`](docs/metodo.md).
 ## Fuentes y licencias
 
 - **Manzanas y población:** INE, Censo de Población y Vivienda 2024, tomadas del [mapa socioeconómico abierto](https://github.com/NeyemC/mapa-socioeconomico-abierto) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es)).
+- **Interfaz:** la misma del mapa socioeconómico abierto, con [MapLibre](https://maplibre.org) (BSD-3-Clause) y la letra Libre Franklin (OFL 1.1). Los nombres de calles vienen de [OpenFreeMap](https://openfreemap.org).
 - **Consultorios:** Minsal (DEIS), directorio de establecimientos de salud (CC0), publicado por [chile-hub](https://github.com/cortega26/chile-hub).
 - **Plazas y parques:** INE, Catastro de Áreas Verdes 2024 (CC BY-SA 4.0).
 - **Colegios y jardines:** Mineduc, [directorio de establecimientos 2026](https://datosabiertos.mineduc.cl/directorio-de-establecimientos-educacionales/) y [educación parvularia 2021](https://geoportal.cl/geoportal/catalog/35553/Establecimientos%20Educaci%C3%B3n%20Parvularia).

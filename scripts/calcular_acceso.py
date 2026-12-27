@@ -115,7 +115,7 @@ def a_cada_servicio(m: gpd.GeoDataFrame, s: gpd.GeoDataFrame, red: Red) -> np.nd
 def resumen(d: pd.DataFrame, columna: str, estandar: int) -> dict:
     lejos = d.loc[d[columna] > estandar, "personas"].sum()
     return {"personas": int(d["personas"].sum()), "lejos": int(lejos),
-            "pct": round(float(100 * lejos / d["personas"].sum()), 1)}
+            "pct": round(float(100 * lejos / d["personas"].sum()), 2)}
 
 
 def main() -> None:
