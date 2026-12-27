@@ -53,7 +53,7 @@ Cuenta cuántos de los cuatro estándares se cumplen, todos con el mismo peso. E
 
 ## Revisión de calles faltantes
 
-`scripts/revisar_calles.py` compara la ruta por OpenStreetMap con otra que camina por los espacios entre manzanas. Hay 29 manzanas, con 8.226 personas, donde difieren en más de 500 m. Casi siempre es más corta la de OpenStreetMap, así que no hay señales de que falten muchas calles.
+`scripts/revisar_calles.py` compara la ruta por OpenStreetMap con otra que camina por los espacios entre manzanas. Hay 21 manzanas, con 7.511 personas, donde difieren en más de 500 m. Casi siempre es más corta la de OpenStreetMap, así que no hay señales de que falten muchas calles.
 
 ## Estándares de referencia
 
