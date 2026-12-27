@@ -1,0 +1,9 @@
+# Se descargan con el script; no se suben.
+/fuentes/
+__pycache__/
+.pytest_cache/
+.venv/
+.env
+.DS_Store
+.vscode/
+.idea/
