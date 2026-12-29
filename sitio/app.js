@@ -6,7 +6,7 @@ const CAPAS = {
   salud: { letra: "s", corto: "Consultorios", uno: "Consultorio", destino: "el CESFAM o CECOSF más cercano" },
   plaza: { letra: "z", corto: "Plazas", uno: "Plaza o parque", destino: "la plaza o parque público más cercano" },
   basica: { letra: "b", corto: "Colegios", uno: "Colegio con básica", destino: "el colegio con enseñanza básica más cercano", punto: "Colegio" },
-  inicial: { letra: "j", corto: "Jardines", uno: "Jardín o parvularia", destino: "el jardín o colegio con parvularia más cercano", punto: "Jardín o colegio", aviso: " Los jardines de Junji e Integra son de 2021 y pueden haber cambiado." },
+  inicial: { letra: "j", corto: "Jardines", uno: "Jardín o parvularia", destino: "el jardín o colegio con parvularia más cercano", punto: "Jardín o colegio", aviso: " Los jardines de Junji e Integra son los que tenían matrícula en 2025, más uno que Integra informa en 2026." },
 };
 const SERVICIOS = Object.keys(CAPAS).filter((k) => CAPAS[k].letra);
 const COLOR_CUMPLE = [5, 4, 3, 1, 0]; // de ninguno a los cuatro, en la escala de colores

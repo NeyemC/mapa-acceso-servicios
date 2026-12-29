@@ -17,9 +17,9 @@ Personas que viven **más lejos** que el estándar, caminando por las calles:
 | Consultorio | 1.500 m | 30 % | 21 % | 24 % |
 | Plaza o parque | 400 m | 38 % | 14 % | 24 % |
 | Colegio con básica | 1.000 m | 22 % | 5 % | 12 % |
-| Jardín o parvularia | 400 m | 60 % | 32 % | 43 % |
+| Jardín o parvularia | 400 m | 61 % | 34 % | 45 % |
 
-El **53 %** de las personas en Iquique y el **36 %** en Alto Hospicio vive cerca de los cuatro. En Alto Hospicio, un 16 % (22.360 personas) no tiene ninguno a la distancia recomendada; en Iquique, un 1 %.
+El **51 %** de las personas en Iquique y el **34 %** en Alto Hospicio vive cerca de los cuatro. En Alto Hospicio, un 16 % (22.360 personas) no tiene ninguno a la distancia recomendada; en Iquique, un 1 %.
 
 Los estándares son los que propuso el Consejo Nacional de Desarrollo Urbano (CNDU). El cálculo cubre a 327.311 personas, cerca del 96 % de ambas comunas.
 
@@ -48,7 +48,7 @@ Pruebas: `pip install pytest` y luego `pytest`.
 
 - **No considera** pendientes, rejas, cruces peligrosos ni estado de las veredas.
 - **Cerca no significa disponible.** No mide horas, capacidad ni dónde está inscrita cada persona.
-- **Los jardines de Junji e Integra son de 2021.** No hay una lista más nueva con la ubicación de todos.
+- **Los jardines de Junji e Integra son los que tenían matrícula en 2025,** más uno que Integra informa en 2026. No existe una capa reciente con la ubicación de todos: la de Junji es de 2024 y la de Integra, de 2021. El detalle está en [el método](docs/metodo.md#jardines-de-junji-e-integra).
 - **Los porcentajes son sobre toda la población,** no solo niños o personas mayores.
 - **Incluye colegios y jardines particulares,** que no están al alcance de todos.
 - **Una plaza cuenta aunque esté en mal estado** o no tenga vegetación.
@@ -65,7 +65,7 @@ El método y sus alternativas están en [`docs/metodo.md`](docs/metodo.md).
 - [x] Colegios con básica y jardines
 - [x] Resumen por manzana: cuántos estándares cumple
 - [ ] Población por edad: niños para jardines y colegios, personas mayores para salud
-- [ ] Actualizar los jardines de Junji e Integra
+- [x] Actualizar los jardines de Junji e Integra
 - [ ] Más comunas y regiones
 
 ## Fuentes y licencias
@@ -75,7 +75,7 @@ El método y sus alternativas están en [`docs/metodo.md`](docs/metodo.md).
 - **Interfaz:** la misma del mapa socioeconómico abierto, con [MapLibre](https://maplibre.org) (BSD-3-Clause) y la letra Libre Franklin (OFL 1.1). Los nombres de calles vienen de [OpenFreeMap](https://openfreemap.org).
 - **Consultorios:** Minsal (DEIS), directorio de establecimientos de salud (CC0), publicado por [chile-hub](https://github.com/cortega26/chile-hub).
 - **Plazas y parques:** INE, Catastro de Áreas Verdes 2024 (CC BY-SA 4.0).
-- **Colegios y jardines:** Mineduc, [directorio de establecimientos 2026](https://datosabiertos.mineduc.cl/directorio-de-establecimientos-educacionales/) y [educación parvularia 2021](https://geoportal.cl/geoportal/catalog/35553/Establecimientos%20Educaci%C3%B3n%20Parvularia).
+- **Colegios y jardines:** Mineduc, [directorio de establecimientos 2026](https://datosabiertos.mineduc.cl/directorio-de-establecimientos-educacionales/), [matrícula de parvularia 2025](https://datosabiertos.mineduc.cl/resumen-de-matricula-en-educacion-parvularia-por-establecimiento/) y [educación parvularia 2021](https://geoportal.cl/geoportal/catalog/35553/Establecimientos%20Educaci%C3%B3n%20Parvularia). Junji, [jardines infantiles 2024](https://geoportal.cl/geoportal/catalog/34965/Jardines%20Infantiles%20JUNJI).
 - **Calles:** © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), 27 de diciembre de 2026 ([ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)).
 - **Estándares:** [CNDU](https://cndt.cl/wp-content/uploads/2024/03/Sistema-de-Indicadores-y-Estandares-de-Calidad-de-Vida-Urbana-1.pdf).
 

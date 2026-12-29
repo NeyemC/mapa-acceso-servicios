@@ -29,10 +29,30 @@ También depende del corte: con 1.450 m sería 26,2 % y con 1.550 m, 22,6 %.
 
 - **Consultorios:** CESFAM y CECOSF vigentes, según el directorio del Minsal. La distancia llega hasta la calle frente al punto del directorio.
 - **Plazas:** plazas y parques de uso público del Catastro de Áreas Verdes 2024 del INE, desde 450 m². Son 247. La distancia llega al punto más próximo del contorno que tenga una calle a 30 m o menos.
-- **Colegios:** establecimientos que funcionan y tienen alumnos en básica regular, según el directorio 2026 del Mineduc. Son 88, incluidos los particulares.
-- **Educación inicial:** los 74 colegios del mismo directorio con alumnos de parvularia, más 55 jardines de Junji e Integra de la capa de 2021.
+- **Colegios:** establecimientos que funcionan y tienen alumnos en básica regular, según el directorio 2026 del Mineduc. Son 87, incluidos los particulares. No se cuenta el aula del hospital, que atiende a pacientes.
+- **Educación inicial:** los 73 colegios del mismo directorio con alumnos de parvularia, más 52 jardines de Junji e Integra.
 
 Un servicio a más de 250 m de la red, como una escuela de caleta, no se lleva a la calle más próxima, porque aparecería en la ciudad.
+
+### Jardines de Junji e Integra
+
+No hay una capa reciente con todos los jardines georreferenciados, así que se combinan tres fuentes por el código de cada jardín:
+
+- **Cuáles funcionan:** los que tienen matrícula en el resumen de parvularia 2025 del Mineduc.
+- **Dónde están los 40 de Junji:** la capa de Junji de abril de 2024. Ninguno cambió de lugar respecto de 2021.
+- **Dónde están los de Integra:** la capa del Mineduc de 2021. En diciembre de 2026, 11 de los 12 tenían las mismas coordenadas en [buscatujardin.cl](https://buscatujardin.cl/fuentes/), un directorio independiente que toma los datos del buscador de Integra. El buscador oficial no estaba disponible.
+
+Decisiones caso a caso:
+
+| Jardín | Qué se hizo | Por qué |
+|---|---|---|
+| Lobito Marino (Junji, Iquique) | Se sacó | No tiene matrícula en 2025 ni está en la capa de Junji de 2024 |
+| Los Naranjos (Junji, Alto Hospicio) | Se sacó | Lo mismo |
+| Altos de Playa Blanca (Integra) | Se dejó | No tiene matrícula en 2025, pero aparece en los datos de Integra de diciembre de 2026 |
+| Sonrisas de Bebé (Integra) | Se sacó | Funciona dentro de la cárcel de mujeres y no recibe público general |
+| J.S.R. Caleta San Marcos (Integra) | Se movió | La capa de 2021 lo ubica en el centro de Iquique. Se usa el punto de la escuela de la misma caleta, unos 100 km al sur |
+
+No tener matrícula en 2025 no prueba que un jardín haya cerrado para siempre. Con estos cambios, quienes viven a más de 400 m de un jardín pasaron de 43,4 % a 45,3 %.
 
 ### Por qué las plazas del INE y no las de OpenStreetMap
 
@@ -85,6 +105,8 @@ Luego se comprime con `gzip` y se cambia la ruta `OSM` en `scripts/calcular_acce
 
 - [Catastro de Áreas Verdes 2024](https://www.ine.gob.cl/herramientas/portal-de-mapas/geodatos-abiertos), del INE: Cartografía > Dinámica territorial > Catastros de áreas verdes
 - [Directorio de establecimientos 2026](https://datosabiertos.mineduc.cl/directorio-de-establecimientos-educacionales/), del Mineduc
+- [Resumen de matrícula en parvularia 2025](https://datosabiertos.mineduc.cl/resumen-de-matricula-en-educacion-parvularia-por-establecimiento/), del Mineduc
+- [Jardines infantiles Junji 2024](https://geoportal.cl/geoportal/catalog/34965/Jardines%20Infantiles%20JUNJI), de Junji
 - [Establecimientos de educación parvularia](https://geoportal.cl/geoportal/catalog/35553/Establecimientos%20Educaci%C3%B3n%20Parvularia), del Mineduc
 
 Luego corre `python3 scripts/extraer_fuentes.py CARPETA`.

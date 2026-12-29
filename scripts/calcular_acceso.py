@@ -93,7 +93,7 @@ def leer_plazas() -> gpd.GeoDataFrame:
 def leer_educacion() -> tuple[gpd.GeoDataFrame, gpd.GeoDataFrame]:
     """Colegios con básica regular, y todo lo que imparte educación inicial (jardines y colegios)."""
     colegios = pd.read_csv(ENTRADA / "colegios_2026.csv")
-    jardines = pd.read_csv(ENTRADA / "jardines_2021.csv")
+    jardines = pd.read_csv(ENTRADA / "jardines_2025.csv")
     inicial = pd.concat([colegios[colegios["parvularia"] > 0], jardines])
     return puntos(colegios[colegios["basica"] > 0]), puntos(inicial)
 

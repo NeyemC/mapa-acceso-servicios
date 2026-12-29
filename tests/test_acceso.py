@@ -8,7 +8,7 @@ from pyproj import Transformer
 from shapely.geometry import Point, box
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from calcular_acceso import a_cada_servicio, resumen  # noqa: E402
+from calcular_acceso import ENTRADA, a_cada_servicio, resumen  # noqa: E402
 from nombres import legible  # noqa: E402
 from red import METROS, Red, accesos, areas_verdes, tramos  # noqa: E402
 from revisar_calles import entre_manzanas  # noqa: E402
@@ -84,3 +84,10 @@ def test_nombres_legibles():
     assert legible("COLEGIO SAGRADO CORAZON DE JESUS") == "Colegio Sagrado Corazón de Jesús"
     assert legible("LICEO LOS CONDORES") == "Liceo Los Cóndores"
     assert legible("CESFAM Dr. Yandry Añazco Montero") == "CESFAM Dr. Yandry Añazco Montero"
+
+
+def test_jardines_sin_recintos_cerrados_ni_caletas_en_la_ciudad():
+    j = pd.read_csv(ENTRADA / "jardines_2025.csv").set_index("codigo")
+    assert len(j) == 52 and j[["lat", "lon"]].notna().all().all()
+    assert 10512 not in j.index  # sala cuna de la cárcel
+    assert j.loc[10521, "lat"] < -21  # Caleta San Marcos, lejos de Iquique
