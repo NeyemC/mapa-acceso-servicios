@@ -9,6 +9,7 @@ import pandas as pd
 from rasterio.features import rasterize
 from rasterio.transform import from_origin
 from scipy.ndimage import distance_transform_edt
+from shapely.geometry import box
 from skimage.graph import MCP_Geometric
 
 from calcular_acceso import RAIZ
@@ -48,7 +49,9 @@ def entre_manzanas(manzanas: gpd.GeoDataFrame, servicios: gpd.GeoDataFrame) -> p
 
 def main() -> None:
     m = gpd.read_parquet(RAIZ / "fuentes" / "acceso.parquet")
+    m = m[m["localidad"] == ""].reset_index(drop=True)
     s = gpd.read_parquet(RAIZ / "fuentes" / "salud.puntos.parquet")
+    s = s[s.within(box(*m.total_bounds))].reset_index(drop=True)  # sin las postas de las caletas
     m["entre_manzanas"] = entre_manzanas(m, s)["metros"]
     m["diferencia"] = m["salud_m"] - m["entre_manzanas"]
     raras = m[(m["personas"] > 0) & (m["diferencia"].abs() > DIFERENCIA)]

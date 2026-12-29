@@ -54,7 +54,7 @@
       <li id="ley-plaza"><i class="muestra verde"></i>Plaza o parque</li>
       <li id="ley-punto"><i class="muestra punto"></i><span></span></li>
       <li id="ley-nombres">Acércate para ver los nombres</li>
-      <li><i class="muestra vacia"></i>Sin población informada</li>
+      <li><i class="muestra vacia"></i><span id="ley-sin">Sin población informada</span></li>
     </ul>
     <p id="calles-opcion"><label><input type="checkbox" id="con-calles" checked autocomplete="off">Nombres de calles</label> <span id="calles-estado"></span></p>
   </section>
@@ -68,8 +68,8 @@
       <p id="codigo-error" aria-live="polite"></p>
     </form>
     <div id="ir">
-      <label for="comuna">Ir a una comuna</label>
-      <select id="comuna" autocomplete="off"><option value="">Ambas comunas</option><option>Alto Hospicio</option><option>Iquique</option></select>
+      <label for="comuna">Ir a un lugar</label>
+      <select id="comuna" autocomplete="off"><option value="">Ambas comunas</option><option>Alto Hospicio</option><option>Iquique</option><optgroup label="Localidades costeras"><option>Alto Los Verdes</option><option>Altos de Playa Blanca</option><option>Chanavayita</option></optgroup></select>
     </div>
     <button type="button" id="ver-tabla">Ver resultados</button>
   </div>
@@ -88,10 +88,11 @@
   </div>
   <div id="notas">
     <h2>Cómo leerlo</h2>
-    <p>Es una estimación. Se camina por las calles de OpenStreetMap, desde el centroide de cada manzana llevado a la calle más próxima. No considera pendientes, rejas, cruces peligrosos ni veredas. Quedan fuera las localidades rurales y las manzanas cuya población no aparece en los datos. Las manzanas grandes del borde ocupan mucho espacio, pero pueden tener poca gente.</p>
+    <p>Es una estimación. Se camina por las calles de OpenStreetMap, desde el centroide de cada manzana llevado a la calle más próxima. No considera pendientes, rejas, cruces peligrosos ni veredas. Quedan fuera las localidades que el Censo no divide en manzanas, como San Marcos o Caramucho, y las manzanas cuya población no aparece en los datos. Las manzanas grandes del borde ocupan mucho espacio, pero pueden tener poca gente.</p>
+    <p><b>Localidades costeras.</b> Altos de Playa Blanca, Alto Los Verdes y Chanavayita se muestran aparte y no entran en las cifras de las ciudades. El catastro de plazas no llega hasta ahí, así que se cuentan tres servicios. En las dos primeras, las distancias se estimaron en línea recta, porque sus calles no están conectadas a pie con la ciudad.</p>
     <p><b>Cerca no significa disponible.</b> No mide cupos, horarios, precios ni estado. Los porcentajes son sobre toda la población, no solo sobre quienes usan cada servicio. Los colegios y jardines incluyen a los particulares. Los jardines de Junji e Integra son los que tenían matrícula en 2025, más uno que Integra informa en 2026. No se cuentan la sala cuna de la cárcel de mujeres ni el aula del hospital, porque no reciben público general.</p>
     <h2>Fuentes y licencias</h2>
-    <p>INE, Censo de Población y Vivienda 2024 y Catastro de Áreas Verdes 2024. Minsal (DEIS), directorio de establecimientos, vía chile-hub. Mineduc, directorio de establecimientos 2026 y matrícula de parvularia 2025; ubicación de los jardines, Junji 2024 y Mineduc 2021. Calles para medir las distancias: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL), 27 de diciembre de 2026. Estándares propuestos por el Consejo Nacional de Desarrollo Urbano. Procesamiento propio; ninguna de estas instituciones respalda el mapa.</p>
+    <p>INE, Censo de Población y Vivienda 2024 y Catastro de Áreas Verdes 2024. Minsal (DEIS), directorio de establecimientos, vía chile-hub. Mineduc, directorio de establecimientos 2026 y matrícula de parvularia 2025; ubicación de los jardines, Junji 2024 y Mineduc 2021. Calles para medir las distancias: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL), 28 de diciembre de 2026. Estándares propuestos por el Consejo Nacional de Desarrollo Urbano. Procesamiento propio; ninguna de estas instituciones respalda el mapa.</p>
     <p>Los nombres de calles son solo una referencia visual. Vienen de OpenStreetMap a través de <a href="https://openfreemap.org">OpenFreeMap</a>, un servicio externo al que tu navegador se conecta para mostrarlos. La página cuenta las visitas con <a href="https://www.goatcounter.com">GoatCounter</a>, otro servicio externo, sin cookies.</p>
     <p>Los resultados se comparten con licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a> y el código, con licencia MIT, en <a href="https://github.com/NeyemC/mapa-acceso-servicios">GitHub</a>. Hecho con apoyo de inteligencia artificial (Claude).</p>
   </div>

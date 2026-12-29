@@ -17,9 +17,9 @@ from shapely.geometry import shape
 from red import METROS, Red, accesos, leer_osm, tramos
 
 RAIZ = Path(__file__).resolve().parents[1]
-OSM = RAIZ / "datos" / "osm" / "iquique_alto_hospicio_2026-12-27.json.gz"
+OSM = RAIZ / "datos" / "osm" / "iquique_alto_hospicio_2026-12-28.json.gz"
 COMUNAS = {1101: "Iquique", 1107: "Alto Hospicio"}
-CAJA = (-70.20, -20.40, -70.03, -20.15)
+CAJA = (-70.25, -21.25, -70.03, -20.15)  # toda la costa de Iquique y Alto Hospicio
 ENTRADA = RAIZ / "datos" / "entrada"
 LEJOS_DE_LA_RED = 250     # metros; más allá, el punto no se lleva a la calle más próxima
 DESVIO = 1.26             # ruta típica / línea recta
@@ -29,6 +29,10 @@ SEMILADO = 20037508.342789244
 
 
 def leer_manzanas(ruta: Path) -> gpd.GeoDataFrame:
+    """Todas las manzanas del Censo en las dos comunas. Las entidades rurales no entran: su centro puede caer en el desierto.
+
+    El INE pone nombre a las manzanas de localidades separadas de la ciudad, y ese nombre las distingue aquí.
+    """
     with open(ruta, "rb") as f:
         lector = Reader(MmapSource(f))
         z = lector.header()["max_zoom"]
@@ -57,18 +61,19 @@ def leer_manzanas(ruta: Path) -> gpd.GeoDataFrame:
                             c[:, 0] / e * lado + x * lado - SEMILADO,
                             SEMILADO - (y + 1) * lado + c[:, 1] / e * lado])
                         partes.setdefault(p["id"], []).append(g.buffer(0))
-                        datos[p["id"]] = (p["cut"], p.get("per"))
+                        datos[p["id"]] = (p["cut"], p.get("per"), p.get("nom"))
     return gpd.GeoDataFrame(
         {"id": list(partes), "cut": [datos[i][0] for i in partes],
-         "personas": [datos[i][1] or 0 for i in partes]},
+         "personas": [datos[i][1] or 0 for i in partes],
+         "localidad": [(datos[i][2] or "").replace("los Verdes", "Los Verdes") for i in partes]},
         geometry=[shapely.union_all(v) for v in partes.values()], crs=3857).to_crs(METROS)
 
 
 def leer_consultorios(ruta: Path) -> gpd.GeoDataFrame:
-    """CESFAM y CECOSF vigentes. No incluye hospitales, urgencias ni postas rurales."""
+    """CESFAM, CECOSF y postas rurales vigentes. No incluye hospitales ni urgencias."""
     d = pd.read_parquet(ruta)
     d = d[d["codigo_comuna"].isin([f"{c:05d}" for c in COMUNAS])
-          & d["tipo_establecimiento"].str.contains("CESFAM|CECOSF")
+          & d["tipo_establecimiento"].str.contains("CESFAM|CECOSF|PSR")
           & d["estado_funcionamiento"].str.startswith("Vigente")
           & d["latitud"].notna()]
     nombre = (d["nombre_establecimiento"]
@@ -133,10 +138,12 @@ def main() -> None:
     recta = m.centroid.distance(plazas.union_all()) * DESVIO
     m["plaza_m"] = np.where(origen["a_la_calle"] > LEJOS_DE_LA_RED, recta,
                             red.distancias(origen, accesos(plazas, red))).round(1)
+    # El catastro de plazas no llega a las localidades de la costa: ahí no hay dato y se cuentan tres servicios.
+    m.loc[m["localidad"] != "", "plaza_m"] = np.nan
     m["cumple"] = sum((m[f"{k}_m"] <= e).astype(int) for k, e in ESTANDARES.items())
     m["a_la_calle_m"] = origen["a_la_calle"].round().values
 
-    columnas = ["id", "comuna", "personas", "cumple", "salud_m", "salud", "plaza_m", "basica_m", "basica",
+    columnas = ["id", "comuna", "localidad", "personas", "cumple", "salud_m", "salud", "plaza_m", "basica_m", "basica",
                 "inicial_m", "inicial", "a_la_calle_m"]
     m[columnas].sort_values("id").to_csv(RAIZ / "datos" / "acceso.csv", index=False)
     m.to_parquet(RAIZ / "fuentes" / "acceso.parquet")
@@ -144,9 +151,12 @@ def main() -> None:
 
     print(f"Red: {red.largo.sum() / 1000:.0f} km, {100 * red.descartado:.1f} % descartado por no estar conectado")
     print(f"{len(consultorios)} consultorios, {len(plazas)} plazas, {len(basica)} con básica, {len(inicial)} con inicial")
-    grupos = [("Total", m), *m.groupby("comuna")]
+    ciudad = m[m["localidad"] == ""]
+    grupos = [("Ciudades", ciudad), *ciudad.groupby("comuna"), *m[m["localidad"] != ""].groupby("localidad")]
     for clave, estandar in ESTANDARES.items():
         for nombre, g in grupos:
+            if g[f"{clave}_m"].isna().any():
+                continue
             print(clave, nombre, resumen(g, f"{clave}_m", estandar))
     for nombre, g in grupos:
         por = g.groupby("cumple")["personas"].sum()

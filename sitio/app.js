@@ -3,7 +3,7 @@ import * as maplibregl from "./vendor/maplibre-gl.mjs";
 /* s, z, b, j: nombres cortos de cada servicio en datos/manzanas.geojson (ver scripts/generar_mapa.py). */
 const CAPAS = {
   resumen: { corto: "Cuántos quedan cerca", nota: "Cuántos de cuatro servicios quedan a la distancia recomendada, caminando por las calles: consultorio (1.500 m), plaza (400 m), colegio con básica (1.000 m) y jardín o parvularia (400 m)" },
-  salud: { letra: "s", corto: "Consultorios", uno: "Consultorio", destino: "el CESFAM o CECOSF más cercano" },
+  salud: { letra: "s", corto: "Consultorios", uno: "Consultorio", destino: "el CESFAM, CECOSF o posta rural más cercano" },
   plaza: { letra: "z", corto: "Plazas", uno: "Plaza o parque", destino: "la plaza o parque público más cercano" },
   basica: { letra: "b", corto: "Colegios", uno: "Colegio con básica", destino: "el colegio con enseñanza básica más cercano", punto: "Colegio" },
   inicial: { letra: "j", corto: "Jardines", uno: "Jardín o parvularia", destino: "el jardín o colegio con parvularia más cercano", punto: "Jardín o colegio", aviso: " Los jardines de Junji e Integra son los que tenían matrícula en 2025, más uno que Integra informa en 2026." },
@@ -63,6 +63,7 @@ function pintarLeyenda() {
   $("#ley-titulo").textContent = datos.titulos[capa];
   lista.classList.toggle("cinco", capa === "resumen");
   $("#ley-plaza").hidden = capa !== "plaza";
+  $("#ley-sin").textContent = capa === "plaza" ? "Sin población informada o sin dato de plazas" : "Sin población informada";
   $("#ley-punto").hidden = $("#ley-nombres").hidden = !c.punto;
   $("#ley-punto span").textContent = c.punto ?? "";
   let tramos;
@@ -98,8 +99,12 @@ function cambiarCapa(k) {
 /* Código INE: comuna (4 dígitos aquí, porque el INE omite el cero), distrito (2), área (1), zona (3), manzana (3). */
 function identificar(p) {
   const n = (a, b) => Number(p.id.slice(a, b));
-  return { nombre: `Manzana ${n(10, 13)}`, comuna: p.c === 1101 ? "Iquique" : "Alto Hospicio", lugar: `distrito ${n(4, 6)}, zona ${n(7, 10)}` };
+  const comuna = p.c === 1101 ? "Iquique" : "Alto Hospicio", localidad = Object.keys(datos.localidades)[p.o - 1];
+  return { nombre: `Manzana ${n(10, 13)}`, comuna: localidad ? `${localidad}, comuna de ${comuna}` : comuna, lugar: `distrito ${n(4, 6)}, zona ${n(7, 10)}` };
 }
+
+/* En las localidades de la costa no hay dato de plazas: se cuentan tres servicios. */
+const cuantos = (p) => (p.o ? 3 : 4);
 
 function pintarFicha() {
   const ficha = $("#ficha");
@@ -128,27 +133,27 @@ function pintarFicha() {
   ficha.replaceChildren(cabeza, codigo, crear("p", p.p ? `${nf.format(p.p)} ${p.p === 1 ? "persona" : "personas"}` : "Sin población informada", "conteo"));
 
   const cumple = crear("p", null, "cumple"), barra = crear("div", null, "puntos");
-  cumple.append(crear("b", p.u), " de 4 servicios a la distancia recomendada");
-  for (let i = 0; i < 4; i++) {
+  cumple.append(crear("b", p.u), ` de ${cuantos(p)} servicios a la distancia recomendada`);
+  for (let i = 0; i < cuantos(p); i++) {
     const t = crear("i");
     if (i < p.u) t.style.background = `var(--d${COLOR_CUMPLE[p.u]})`;
     barra.append(t);
   }
   barra.setAttribute("aria-hidden", "true");
   ficha.append(cumple, barra);
-  if (p.r) ficha.append(crear("p", "No hay calles descargadas cerca de aquí: las distancias se estimaron en línea recta.", "aviso"));
+  if (p.r) ficha.append(crear("p", "No hay calles conectadas a pie cerca de aquí: las distancias se estimaron en línea recta.", "aviso"));
 
   const tabla = crear("table"), th = crear("thead"), tb = crear("tbody"), enc = crear("tr");
   enc.append(...["Servicio", "Distancia", "Estándar", ""].map((t) => crear("th", t)));
   th.append(enc);
   for (const k of SERVICIOS) {
     const { letra, uno } = CAPAS[k], tr = crear("tr", null, k === capa ? "activa" : ""), nombre = crear("th", uno);
-    const cual = datos.nombres[p[`${letra}l`]], cerca = p[`${letra}t`] < 3;
+    const cual = datos.nombres[p[`${letra}l`]], sinDato = p[letra] < 0, cerca = !sinDato && p[`${letra}t`] < 3;
     if (cual) nombre.append(crear("small", cual));
-    const marca = crear("td", cerca ? "✓" : "✕");
-    marca.setAttribute("aria-label", cerca ? "Cumple" : "No cumple");
+    const marca = crear("td", sinDato ? "" : cerca ? "✓" : "✕");
+    if (!sinDato) marca.setAttribute("aria-label", cerca ? "Cumple" : "No cumple");
     marca.style.color = `var(--d${cerca ? 0 : 4})`;
-    tr.append(nombre, crear("td", metros(p[letra])), crear("td", metros(datos.estandares[k])), marca);
+    tr.append(nombre, crear("td", sinDato ? "Sin dato" : metros(p[letra])), crear("td", metros(datos.estandares[k])), marca);
     tb.append(tr);
   }
   tabla.append(th, tb);
@@ -189,9 +194,9 @@ function alternarPantalla() {
 
 /* --- Buscador, tablas y ventanas --- */
 function irA(nombre) {
-  const v = datos.vistas, b = new maplibregl.LngLatBounds();
+  const v = nombre ? { ...datos.vistas, ...datos.localidades } : datos.vistas, b = new maplibregl.LngLatBounds();
   for (const n of nombre ? [nombre] : Object.keys(v)) b.extend(v[n]);
-  mapa.fitBounds(b, { padding: { top: 56, bottom: 30, left: 20, right: 20 } });
+  mapa.fitBounds(b, { padding: { top: 56, bottom: 30, left: 20, right: 20 }, maxZoom: 16 });
 }
 
 function armarControles() {
@@ -225,8 +230,8 @@ function armarControles() {
     }));
     $(id).replaceChildren(th, tb);
   };
-  tabla("#tabla-cumple", ["Estándares", ...datos.grupos], datos.cumple.map((v, i) => [["Ninguno", "1", "2", "3", "Los cuatro"][i], ...v.map(pct)]));
-  tabla("#tabla-lejos", ["Servicio", ...datos.grupos], SERVICIOS.map((k) => [`${CAPAS[k].corto} (${metros(datos.estandares[k])})`, ...datos.lejos[k].pct.map(pct)]));
+  tabla("#tabla-cumple", ["Estándares", ...datos.grupos], datos.cumple.map((v, i) => [["Ninguno", "1", "2", "3", "Los cuatro"][i], ...v.map((x, j) => (j === 3 && i === 4 ? "No aplica" : pct(x)))]));
+  tabla("#tabla-lejos", ["Servicio", ...datos.grupos], SERVICIOS.map((k) => [`${CAPAS[k].corto} (${metros(datos.estandares[k])})`, ...datos.lejos[k].pct.map((x) => (x == null ? "Sin dato" : pct(x)))]));
 
   const abrir = (titulo, origen) => {
     $("#ventana-titulo").textContent = titulo;
@@ -423,7 +428,7 @@ async function iniciar() {
       if (sobre === p.id + capa) return;
       sobre = p.id + capa;
       const caja = crear("div"), quien = identificar(p);
-      caja.append(crear("b", !p.p ? "Sin población informada" : capa === "resumen" ? `${p.u} de 4 servicios cerca` : metros(p[CAPAS[capa].letra])),
+      caja.append(crear("b", !p.p ? "Sin población informada" : capa === "resumen" ? `${p.u} de ${cuantos(p)} servicios cerca` : p[CAPAS[capa].letra] < 0 ? "Sin dato" : metros(p[CAPAS[capa].letra])),
         crear("div", capa === "resumen" ? "" : `hasta ${CAPAS[capa].destino}`), crear("div", `${quien.nombre}, ${quien.comuna}`));
       globo.setDOMContent(caja).addTo(mapa);
     });

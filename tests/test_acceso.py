@@ -91,3 +91,11 @@ def test_jardines_sin_recintos_cerrados_ni_caletas_en_la_ciudad():
     assert len(j) == 52 and j[["lat", "lon"]].notna().all().all()
     assert 10512 not in j.index  # sala cuna de la cárcel
     assert j.loc[10521, "lat"] < -21  # Caleta San Marcos, lejos de Iquique
+
+
+def test_localidades_de_la_costa_van_aparte():
+    m = pd.read_csv(ENTRADA.parent / "acceso.csv")
+    costa = m[m["localidad"].notna()]
+    assert set(costa["localidad"]) == {"Alto Los Verdes", "Altos de Playa Blanca", "Chanavayita"}
+    assert costa["plaza_m"].isna().all() and costa["cumple"].max() <= 3
+    assert m.loc[m["localidad"].isna(), "plaza_m"].notna().all()
