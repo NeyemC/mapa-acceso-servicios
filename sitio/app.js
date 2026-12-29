@@ -63,7 +63,7 @@ function pintarLeyenda() {
   $("#ley-titulo").textContent = datos.titulos[capa];
   lista.classList.toggle("cinco", capa === "resumen");
   $("#ley-plaza").hidden = capa !== "plaza";
-  $("#ley-punto").hidden = !c.punto;
+  $("#ley-punto").hidden = $("#ley-nombres").hidden = !c.punto;
   $("#ley-punto span").textContent = c.punto ?? "";
   let tramos;
   if (capa === "resumen") {
@@ -89,7 +89,6 @@ function cambiarCapa(k) {
   mapa.setLayoutProperty("plazas", "visibility", k === "plaza" ? "visible" : "none");
   mapa.setLayoutProperty("puntos", "visibility", CAPAS[k].punto ? "visible" : "none");
   if (CAPAS[k].punto) mapa.setFilter("puntos", ["==", ["get", "k"], CAPAS[k].letra]);
-  document.querySelectorAll(".centro").forEach((e) => { e.hidden = k !== "salud"; });
   mapa.fire("acomodar");
   pintarLeyenda();
   pintarFicha();
@@ -261,27 +260,58 @@ function armarCalles() {
 }
 const esDeCalles = (e) => e.sourceId === "calles" || /openfreemap/.test(`${e.error?.url} ${e.error?.message}`);
 
-/* Consultorios con su nombre; el nombre se oculta si choca con otro. */
-function armarConsultorios(servicios) {
-  const lista = servicios.features.filter((f) => f.properties.k === "s").map((f) => {
-    const el = crear("div", null, "centro"), texto = crear("span", f.properties.nombre);
+/* Nombres de los establecimientos. Se crean al abrir cada capa y se ocultan los que chocan con otro.
+   Los consultorios son pocos y se ven siempre; los colegios y jardines, solo de cerca. */
+const NOMBRES_DESDE = 13;
+function armarNombres(servicios) {
+  const grupos = {};
+  const crearGrupo = (letra) => servicios.features.filter((f) => f.properties.k === letra).map((f) => {
+    const el = crear("div", null, letra === "s" ? "centro" : "centro solo-nombre"), texto = crear("span", f.properties.nombre);
     el.append(crear("i"), texto);
-    el.hidden = capa !== "salud";
     const lugar = f.geometry.coordinates;
-    new maplibregl.Marker({ element: el, anchor: "left", offset: [-9, 0] }).setLngLat(lugar).addTo(mapa);
-    return { el, texto, lugar };
+    new maplibregl.Marker({ element: el, anchor: "left", offset: [letra === "s" ? -9 : 0, 0] }).setLngLat(lugar).addTo(mapa);
+    return { el, texto, lugar, ancho: 0 };
   });
   const acomodar = () => {
+    const actual = CAPAS[capa].letra, visibles = actual === "s" || mapa.getZoom() >= NOMBRES_DESDE;
+    if ("sbj".includes(actual ?? "-") && visibles) grupos[actual] ??= crearGrupo(actual);
+    for (const [letra, lista] of Object.entries(grupos)) {
+      const mostrar = letra === actual && visibles;
+      for (const { el } of lista) el.hidden = !mostrar;
+    }
+    if (!visibles || !grupos[actual]) return;
     const puestas = [];
-    for (const { el, texto, lugar } of lista) {
-      const { x, y } = mapa.project(lugar), w = texto.offsetWidth + 28;
+    for (const n of grupos[actual]) n.ancho ||= n.texto.offsetWidth + 28;
+    for (const { el, lugar, ancho: w } of grupos[actual]) {
+      const { x, y } = mapa.project(lugar);
       const choca = puestas.some((p) => x < p.x + p.w && p.x < x + w && Math.abs(p.y - y) < 18);
       el.classList.toggle("oculta", choca);
       if (!choca) puestas.push({ x, y, w });
     }
   };
   for (const e of ["move", "resize", "acomodar"]) mapa.on(e, acomodar);
-  document.fonts.ready.then(acomodar);
+  document.fonts.ready.then(() => {
+    for (const n of Object.values(grupos).flat()) n.ancho = 0;
+    acomodar();
+  });
+}
+
+/* --- Tema claro u oscuro --- */
+const oscuro = () => raiz.dataset.tema === "oscuro";
+function ponerTema(tema) {
+  raiz.dataset.tema = tema;
+  $("#tema").textContent = oscuro() ? "Tema claro" : "Tema oscuro";
+  if (mapa?.getLayer("manzanas")) repintar();
+}
+function armarTema() {
+  const guardado = () => { try { return localStorage.getItem("acceso-tema"); } catch { return null; } };
+  ponerTema(raiz.dataset.tema);
+  $("#tema").onclick = () => {
+    ponerTema(oscuro() ? "claro" : "oscuro");
+    try { localStorage.setItem("acceso-tema", raiz.dataset.tema); } catch { /* sin almacenamiento, dura lo que la visita */ }
+  };
+  // Mientras la persona no elija, sigue al equipo.
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => { if (!guardado()) ponerTema(e.matches ? "oscuro" : "claro"); });
 }
 
 function repintar() {
@@ -299,6 +329,7 @@ function repintar() {
 }
 
 async function iniciar() {
+  armarTema();
   rotularBoton();
   $("#pantalla").onclick = alternarPantalla;
   document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) ponerModo(false); });
@@ -363,17 +394,28 @@ async function iniciar() {
   // En pantallas chicas la nota de fuentes parte cerrada, para no tapar el mapa.
   document.querySelector(".maplibregl-compact-show")?.classList.remove("maplibregl-compact-show");
   armarCalles();
-  armarConsultorios(servicios);
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", repintar);
+  armarNombres(servicios);
 
   const globo = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10 });
   const bajo = (e) => {
     const f = mapa.queryRenderedFeatures(e.point, { layers: ["manzanas"] })[0];
     return f && porId.get(f.properties.id);
   };
+  // Con un margen de unos píxeles, porque los puntos son chicos para el dedo.
+  const establecimiento = ({ point: { x, y } }, m) => mapa.queryRenderedFeatures([[x - m, y - m], [x + m, y + m]], { layers: ["puntos"] })
+    .sort((a, b) => lejania(a, x, y) - lejania(b, x, y))[0];
+  const lejania = (f, x, y) => { const p = mapa.project(f.geometry.coordinates); return Math.hypot(p.x - x, p.y - y); };
+  const mostrarNombre = (f) => globo.setLngLat(f.geometry.coordinates).setDOMContent(crear("b", f.properties.nombre)).addTo(mapa);
   let sobre = null;
+  mapa.on("acomodar", () => { sobre = null; globo.remove(); }); // al cambiar de capa
   if (matchMedia("(hover: hover)").matches) {
     mapa.on("mousemove", (e) => {
+      const punto = establecimiento(e, 3);
+      if (punto) {
+        mapa.getCanvas().style.cursor = "pointer";
+        sobre = null;
+        return mostrarNombre(punto);
+      }
       const p = bajo(e);
       mapa.getCanvas().style.cursor = p ? "pointer" : "";
       if (!p) { sobre = null; return globo.remove(); }
@@ -387,7 +429,12 @@ async function iniciar() {
     });
     mapa.on("mouseout", () => { sobre = null; globo.remove(); });
   }
-  mapa.on("click", (e) => elegir(bajo(e) ?? null));
+  mapa.on("click", (e) => {
+    const punto = establecimiento(e, 10);
+    if (punto) mostrarNombre(punto);
+    else if (!sobre) globo.remove();
+    elegir(bajo(e) ?? null);
+  });
 }
 
 iniciar().catch((e) => {

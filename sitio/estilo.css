@@ -5,17 +5,17 @@
   font-display: swap;
 }
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --papel: #fff; --fondo-mapa: #e4e7ea; --tierra: #fff; --tinta: #191919; --tinta-2: #666; --linea: #d5d5d5;
   --acento: #1f66b8; --acento-suave: #e8f1fb; --suave: #f3f3f3; --aviso: #fdf0e2; --sin: #ececec; --verde: #1c7a3a;
   --d0: #1f66b8; --d1: #5f9fe0; --d2: #b5d4f4; --d3: #fbc99a; --d4: #e8772e; --d5: #9c3208;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --papel: #191919; --fondo-mapa: #101214; --tierra: #1f1f1f; --tinta: #efefef; --tinta-2: #a3a3a3; --linea: #444;
-    --acento: #8cc0f7; --acento-suave: #1d2f42; --suave: #2a2a2a; --aviso: #3a2a1a; --sin: #2b2b2b; --verde: #5fd183;
-    --d0: #8cc0f7; --d1: #4a8fd8; --d2: #234f7d; --d3: #7a4218; --d4: #d9691f; --d5: #ffb27a;
-  }
+/* index.html pone data-tema antes de pintar: el elegido por la persona o el de su equipo. */
+:root[data-tema="oscuro"] {
+  color-scheme: dark;
+  --papel: #191919; --fondo-mapa: #101214; --tierra: #1f1f1f; --tinta: #efefef; --tinta-2: #a3a3a3; --linea: #444;
+  --acento: #8cc0f7; --acento-suave: #1d2f42; --suave: #2a2a2a; --aviso: #3a2a1a; --sin: #2b2b2b; --verde: #5fd183;
+  --d0: #8cc0f7; --d1: #4a8fd8; --d2: #234f7d; --d3: #7a4218; --d4: #d9691f; --d5: #ffb27a;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -27,10 +27,10 @@ button, select { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 a, .enlace { color: var(--acento); text-decoration: underline; text-underline-offset: 2px; }
 .enlace { border: 0; background: none; padding: 0; cursor: pointer; }
-#region, #acciones select, #buscar input, #buscar button, #ver-tabla, dialog button, .cerrar, #pantalla {
+#region, #acciones select, #buscar input, #buscar button, #ver-tabla, dialog button, .cerrar, #botones button {
   min-height: 38px; padding: 6px 10px; border: 1px solid var(--linea); border-radius: 6px; background: var(--papel); cursor: pointer;
 }
-#ver-tabla:hover, #buscar button:hover, dialog button:hover, .cerrar:hover, #pantalla:hover { background: var(--suave); }
+#ver-tabla:hover, #buscar button:hover, dialog button:hover, .cerrar:hover, #botones button:hover { background: var(--suave); }
 
 /* --- Piezas comunes a los dos modos --- */
 h1 { font-size: 22px; line-height: 1.15; font-weight: 750; letter-spacing: -0.01em; text-wrap: balance; }
@@ -40,9 +40,10 @@ header .autor { font-size: 13px; }
 
 #lienzo { position: relative; background: var(--fondo-mapa); }
 #mapa { position: absolute; inset: 0; }
-#pantalla { position: absolute; top: 10px; left: 10px; z-index: 3; font-weight: 600; font-size: 14px; box-shadow: 0 1px 4px #0003; }
+#botones { position: absolute; top: 10px; left: 10px; right: 56px; z-index: 3; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+#botones button { pointer-events: auto; font-weight: 600; font-size: 14px; box-shadow: 0 1px 4px #0003; }
 #nivel {
-  position: absolute; top: 12px; left: 50%; translate: -50%; z-index: 2; padding: 5px 12px; border-radius: 6px;
+  position: absolute; top: 60px; left: 50%; translate: -50%; z-index: 2; padding: 5px 12px; border-radius: 6px;
   font-size: 13px; background: var(--papel); border: 1px solid var(--linea); pointer-events: none;
 }
 #nivel.error { background: var(--aviso); }
@@ -118,18 +119,19 @@ footer { font-size: 13px; color: var(--tinta-2); }
 .maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: var(--papel); }
 .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: var(--papel); }
 .maplibregl-ctrl-attrib { font-family: "Libre Franklin", system-ui, sans-serif; }
-@media (prefers-color-scheme: dark) {
-  .maplibregl-ctrl-group, .maplibregl-ctrl-scale { filter: invert(.88); }
-  .maplibregl-ctrl.maplibregl-ctrl-attrib { background: #191919cc; color: var(--tinta-2); }
-  .maplibregl-ctrl-attrib a { color: var(--tinta-2); }
-}
+[data-tema="oscuro"] :is(.maplibregl-ctrl-group, .maplibregl-ctrl-scale) { filter: invert(.88); }
+[data-tema="oscuro"] .maplibregl-ctrl.maplibregl-ctrl-attrib { background: #191919cc; color: var(--tinta-2); }
+[data-tema="oscuro"] .maplibregl-ctrl-attrib a { color: var(--tinta-2); }
 .centro { display: flex; align-items: center; gap: 5px; pointer-events: none; }
 .centro i { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--papel); background: linear-gradient(var(--papel) 0 0) center / 8px 2px no-repeat, linear-gradient(var(--papel) 0 0) center / 2px 8px no-repeat, var(--tinta); }
 .centro span {
   font: 600 12px/1.1 "Libre Franklin", system-ui, sans-serif; color: var(--tinta); white-space: nowrap;
-  text-shadow: 0 0 3px var(--papel), 0 0 3px var(--papel), 0 0 3px var(--papel), 0 0 5px var(--papel);
+  -webkit-text-stroke: 3.5px var(--papel); paint-order: stroke fill; stroke-linejoin: round;
 }
 .centro.oculta span { visibility: hidden; }
+/* Colegios y jardines: el punto es una capa del mapa y aquí va solo el nombre. */
+.centro.solo-nombre i { width: 12px; height: 0; border: 0; background: none; }
+.centro.solo-nombre { gap: 0; }
 
 dialog { width: min(680px, calc(100vw - 24px)); max-height: min(760px, calc(100dvh - 24px)); padding: 0; border: 1px solid var(--linea); border-radius: 10px; background: var(--papel); color: inherit; }
 dialog[open] { display: flex; flex-direction: column; }

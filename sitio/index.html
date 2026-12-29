@@ -14,12 +14,23 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Cpath fill=%27%231f66b8%27 d=%27M1 1h6v6H1z%27/%3E%3Cpath fill=%27%235f9fe0%27 d=%27M9 1h6v6H9z%27/%3E%3Cpath fill=%27%23fbc99a%27 d=%27M1 9h6v6H1z%27/%3E%3Cpath fill=%27%23e8772e%27 d=%27M9 9h6v6H9z%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <link rel="stylesheet" href="estilo.css">
-<script>if (new URLSearchParams(location.search).get("vista") === "completa") document.documentElement.classList.add("completo");</script>
+<script>
+  // Antes de pintar, para que la página no parpadee: modo completo y tema (el elegido o, si no hay, el del equipo).
+  if (new URLSearchParams(location.search).get("vista") === "completa") document.documentElement.classList.add("completo");
+  {
+    let tema = null;
+    try { tema = localStorage.getItem("acceso-tema"); } catch {}
+    document.documentElement.dataset.tema = tema ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro");
+  }
+</script>
 </head>
 <body>
 <main id="lienzo">
   <div id="mapa" aria-label="Mapa de Iquique y Alto Hospicio"></div>
-  <button type="button" id="pantalla">Pantalla completa</button>
+  <div id="botones">
+    <button type="button" id="pantalla">Pantalla completa</button>
+    <button type="button" id="tema">Tema oscuro</button>
+  </div>
   <p id="nivel" role="status" hidden></p>
 </main>
 
@@ -42,6 +53,7 @@
     <ul id="ley-otros">
       <li id="ley-plaza"><i class="muestra verde"></i>Plaza o parque</li>
       <li id="ley-punto"><i class="muestra punto"></i><span></span></li>
+      <li id="ley-nombres">Acércate para ver los nombres</li>
       <li><i class="muestra vacia"></i>Sin población informada</li>
     </ul>
     <p id="calles-opcion"><label><input type="checkbox" id="con-calles" checked autocomplete="off">Nombres de calles</label> <span id="calles-estado"></span></p>

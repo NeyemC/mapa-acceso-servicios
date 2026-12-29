@@ -9,6 +9,7 @@ from shapely.geometry import Point, box
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from calcular_acceso import a_cada_servicio, resumen  # noqa: E402
+from nombres import legible  # noqa: E402
 from red import METROS, Red, accesos, areas_verdes, tramos  # noqa: E402
 from revisar_calles import entre_manzanas  # noqa: E402
 
@@ -76,3 +77,10 @@ def test_servicio_fuera_de_la_red_no_aparece_en_la_ciudad():
     d = a_cada_servicio(casa, s, Red(tramos(U)))
     assert d[0, 0] == pytest.approx(100, abs=1)
     assert d[1, 0] == float("inf")
+
+
+def test_nombres_legibles():
+    assert legible("COLEGIO ESPANA") == "Colegio España"
+    assert legible("COLEGIO SAGRADO CORAZON DE JESUS") == "Colegio Sagrado Corazón de Jesús"
+    assert legible("LICEO LOS CONDORES") == "Liceo Los Cóndores"
+    assert legible("CESFAM Dr. Yandry Añazco Montero") == "CESFAM Dr. Yandry Añazco Montero"

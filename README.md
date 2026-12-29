@@ -71,6 +71,7 @@ El método y sus alternativas están en [`docs/metodo.md`](docs/metodo.md).
 ## Fuentes y licencias
 
 - **Manzanas y población:** INE, Censo de Población y Vivienda 2024, tomadas del [mapa socioeconómico abierto](https://github.com/NeyemC/mapa-socioeconomico-abierto) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es)).
+- **Nombres de colegios y jardines:** vienen del Mineduc en mayúsculas y sin tildes. `scripts/nombres.py` los deja legibles; no cambia los datos de entrada.
 - **Interfaz:** la misma del mapa socioeconómico abierto, con [MapLibre](https://maplibre.org) (BSD-3-Clause) y la letra Libre Franklin (OFL 1.1). Los nombres de calles vienen de [OpenFreeMap](https://openfreemap.org).
 - **Consultorios:** Minsal (DEIS), directorio de establecimientos de salud (CC0), publicado por [chile-hub](https://github.com/cortega26/chile-hub).
 - **Plazas y parques:** INE, Catastro de Áreas Verdes 2024 (CC BY-SA 4.0).

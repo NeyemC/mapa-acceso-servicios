@@ -5,6 +5,7 @@ from pathlib import Path
 import geopandas as gpd
 
 from calcular_acceso import ENTRADA, ESTANDARES, LEJOS_DE_LA_RED, resumen
+from nombres import legible
 
 RAIZ = Path(__file__).resolve().parents[1]
 DATOS = RAIZ / "sitio" / "datos"
@@ -59,6 +60,7 @@ def main() -> None:
     puntos = []
     for k in ("salud", "basica", "inicial"):
         s = gpd.read_parquet(fuentes / f"{k}.puntos.parquet").assign(k=LETRA[k])
+        s["nombre"] = s["nombre"].map(legible)
         puntos += geojson(s)["features"]
     escribir("servicios.geojson", {"type": "FeatureCollection", "features": puntos})
     escribir("comunas.geojson", json.loads((ENTRADA / "comunas_r01.geojson").read_text(encoding="utf-8")))
@@ -72,7 +74,7 @@ def main() -> None:
               for i in range(5)]
     todos = dict(zip([n for n, _ in grupos], cumple[4]))
     escribir("resumen.json", {
-        "grupos": [n for n, _ in grupos], "vistas": vistas, "nombres": nombres, "cumple": cumple, "estandares": ESTANDARES, "cortes": CORTES,
+        "grupos": [n for n, _ in grupos], "vistas": vistas, "nombres": [legible(n) for n in nombres], "cumple": cumple, "estandares": ESTANDARES, "cortes": CORTES,
         "sin_ninguno": int(m.loc[(m["cumple"] == 0) & (m["comuna"] == "Alto Hospicio"), "personas"].sum()),
         "titulos": {"resumen": f"En Iquique, el {todos['Iquique']:.0f} % vive cerca de los cuatro servicios básicos; "
                                f"en Alto Hospicio, el {todos['Alto Hospicio']:.0f} %", **TITULOS},
