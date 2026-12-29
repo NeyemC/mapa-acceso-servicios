@@ -21,7 +21,7 @@ Personas que viven **más lejos** que el estándar, caminando por las calles:
 
 El **51 %** de las personas en Iquique y el **34 %** en Alto Hospicio vive cerca de los cuatro. En Alto Hospicio, un 16 % (22.360 personas) no tiene ninguno a la distancia recomendada; en Iquique, un 1 %.
 
-Los estándares son los que propuso el Consejo Nacional de Desarrollo Urbano (CNDU). Las cifras son de las dos ciudades y cubren a 326.596 personas, cerca del 96 % de ambas comunas. El mapa muestra aparte tres localidades costeras, con 2.035 personas: Altos de Playa Blanca, Alto Los Verdes y Chanavayita.
+Los estándares los propuso el Consejo Nacional de Desarrollo Urbano (CNDU) y los usa el sistema oficial de indicadores urbanos del INE. Son una recomendación, no una ley ([de dónde salen](docs/metodo.md#por-qué-estos-estándares)). Las cifras son de las dos ciudades y cubren a 326.596 personas, cerca del 96 % de ambas comunas. El mapa muestra aparte tres localidades costeras, con 2.035 personas: Altos de Playa Blanca, Alto Los Verdes y Chanavayita.
 
 ## Usarlo
 
@@ -78,6 +78,6 @@ El método y sus alternativas están en [`docs/metodo.md`](docs/metodo.md).
 - **Plazas y parques:** INE, Catastro de Áreas Verdes 2024 (CC BY-SA 4.0).
 - **Colegios y jardines:** Mineduc, [directorio de establecimientos 2026](https://datosabiertos.mineduc.cl/directorio-de-establecimientos-educacionales/), [matrícula de parvularia 2025](https://datosabiertos.mineduc.cl/resumen-de-matricula-en-educacion-parvularia-por-establecimiento/) y [educación parvularia 2021](https://geoportal.cl/geoportal/catalog/35553/Establecimientos%20Educaci%C3%B3n%20Parvularia). Junji, [jardines infantiles 2024](https://geoportal.cl/geoportal/catalog/34965/Jardines%20Infantiles%20JUNJI).
 - **Calles:** © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), 28 de diciembre de 2026 ([ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)).
-- **Estándares:** [CNDU](https://cndt.cl/wp-content/uploads/2024/03/Sistema-de-Indicadores-y-Estandares-de-Calidad-de-Vida-Urbana-1.pdf).
+- **Estándares:** CNDU, [informe completo](https://cndt.cl/wp-content/uploads/2024/03/1.-PROPUESTA-SISTEMA-DE-INDICADORES-Y-ESTANDARES-DE-DESARROLLO-URBANO-1_compressed.pdf) y [resumen](https://cndt.cl/wp-content/uploads/2024/03/Sistema-de-Indicadores-y-Estandares-de-Calidad-de-Vida-Urbana-1.pdf). Promedios oficiales: [SIEDU](https://www.ine.gob.cl/herramientas/portal-de-mapas/siedu), INE.
 
 Código con licencia [MIT](LICENSE). El extracto de `datos/osm/` conserva la licencia ODbL y los de `datos/entrada/`, la de su fuente. Los resultados de `datos/acceso.csv` y `sitio/` se comparten con CC BY-SA 4.0. Ninguna de estas instituciones respalda el proyecto.

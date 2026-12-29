@@ -115,16 +115,48 @@ Cuenta cuántos de los cuatro estándares se cumplen, todos con el mismo peso. E
 
 `scripts/revisar_calles.py` compara la ruta por OpenStreetMap con otra que camina por los espacios entre manzanas. Hay 19 manzanas de las ciudades, con 6.713 personas, donde difieren en más de 500 m. Casi siempre es más corta la de OpenStreetMap, así que no hay señales de que falten muchas calles.
 
-## Estándares de referencia
+## Por qué estos estándares
 
-| Servicio | Distancia máxima |
-|---|---:|
-| Plaza pública | 400 m |
-| Educación inicial | 400 m |
-| Educación básica | 1.000 m |
-| Salud primaria | 1.500 m |
+### Quién los fijó
 
-Propuestos por el CNDU.
+El Consejo Nacional de Desarrollo Urbano (CNDU), un órgano consultivo que asesora a la Presidencia. Están en su [propuesta de indicadores y estándares](https://cndt.cl/wp-content/uploads/2024/03/1.-PROPUESTA-SISTEMA-DE-INDICADORES-Y-ESTANDARES-DE-DESARROLLO-URBANO-1_compressed.pdf), que el [catálogo del Minvu](https://catalogo.minvu.cl/bib/24748) fecha, con dudas, en 2018. La elaboraron sus consejeros a partir de un estudio de la Pontificia Universidad Católica.
+
+Son la base del [SIEDU](https://www.ine.gob.cl/herramientas/portal-de-mapas/siedu), el sistema oficial de indicadores urbanos, que quedó instalado en el INE por un convenio con el CNDU, el Minvu y el PNUD.
+
+**No son una ley.** El informe aclara que no son normas exigibles y que describen un mínimo, no lo ideal. Por eso, estar más lejos no significa que alguien incumpla una obligación legal.
+
+### De dónde sale cada distancia
+
+| Servicio | Máximo | Justificación del informe |
+|---|---:|---|
+| Educación inicial | 400 m | 10 minutos a 2 o 3 km/h, el paso de niños menores de 6 años |
+| Educación básica | 1.000 m | 15 minutos a 4 km/h |
+| Salud primaria | 1.500 m | Cerca de 20 minutos a 4 km/h, como referencia internacional |
+| Plaza pública | 400 m | Un cuarto de milla; no da otra razón |
+
+El informe los entiende como distancias a pie, igual que este mapa.
+
+### En qué se diferencia del indicador oficial
+
+El SIEDU calcula la distancia **promedio** de cada comuna, ponderada por población. Este mapa cuenta **cuántas personas** superan el estándar y dónde viven. Un promedio puede cumplir aunque haya barrios enteros lejos.
+
+Los promedios de este mapa se pueden comparar con la línea de base del SIEDU, de 2018. No se encontraron mediciones posteriores de estos cuatro indicadores para las dos comunas.
+
+| Metros en promedio | Iquique, SIEDU | Iquique, mapa | Alto Hospicio, SIEDU | Alto Hospicio, mapa |
+|---|---:|---:|---:|---:|
+| Salud primaria | 1.045 | 1.127 | 1.068 | 1.182 |
+| Educación básica | 506 | 471 | 496 | 750 |
+| Plaza | 282 | 260 | 275 | 423 |
+| Educación inicial | 566 | 357 | 536 | 624 |
+
+En Iquique se parecen, salvo en educación inicial. En Alto Hospicio las diferencias son mayores. Pueden influir la población usada, el crecimiento de la ciudad desde entonces y qué establecimientos cuenta cada uno, pero no está comprobado. Los valores del SIEDU se tomaron de una [copia de su matriz](https://github.com/bastianolea/siedu_indicadores_urbanos).
+
+### Límites
+
+- **Son iguales para todas las ciudades.** No consideran pendientes ni calor, que importan en Iquique y Alto Hospicio.
+- **Se pensaron para ciudades.** En las localidades costeras son solo una referencia.
+- **Son un corte.** Vivir a 390 m o a 410 m es casi lo mismo, pero cae a distinto lado.
+- **El informe habla de plazas mantenidas.** Aquí cuentan todas las de uso público, porque el catastro no evalúa su estado.
 
 ## Actualizar OpenStreetMap
 
