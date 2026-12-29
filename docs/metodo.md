@@ -27,12 +27,38 @@ También depende del corte: con 1.450 m sería 26,2 % y con 1.550 m, 22,6 %.
 
 ## Servicios
 
-- **Consultorios:** CESFAM y CECOSF vigentes, según el directorio del Minsal. La distancia llega hasta la calle frente al punto del directorio.
+- **Consultorios:** CESFAM y CECOSF vigentes, según el directorio del Minsal. Son 10. La distancia llega hasta la calle frente al punto del directorio.
 - **Plazas:** plazas y parques de uso público del Catastro de Áreas Verdes 2024 del INE, desde 450 m². Son 247. La distancia llega al punto más próximo del contorno que tenga una calle a 30 m o menos.
 - **Colegios:** establecimientos que funcionan y tienen alumnos en básica regular, según el directorio 2026 del Mineduc. Son 87, incluidos los particulares. No se cuenta el aula del hospital, que atiende a pacientes.
 - **Educación inicial:** los 73 colegios del mismo directorio con alumnos de parvularia, más 52 jardines de Junji e Integra.
 
 Un servicio a más de 250 m de la red, como una escuela de caleta, no se lleva a la calle más próxima, porque aparecería en la ciudad.
+
+### Consultorios
+
+El dato es del Ministerio de Salud y llega al mapa por este camino:
+
+1. El Departamento de Estadísticas e Información de Salud (DEIS) del Minsal mantiene el listado de establecimientos.
+2. Se publica como dato abierto (CC0) en [datos.gob.cl](https://datos.gob.cl).
+3. [chile-hub](https://github.com/cortega26/chile-hub), un proyecto independiente, lo descarga y lo ordena.
+4. `scripts/descargar_datos.py` baja una versión fija de chile-hub. El archivo no trae fecha propia; su último cambio en ese repositorio es del 31 de octubre de 2026.
+
+De los 5.837 establecimientos del país se usan los CESFAM y CECOSF vigentes de las dos comunas:
+
+| Comuna | CESFAM | CECOSF |
+|---|---|---|
+| Iquique | Cirujano Aguirre, Cirujano Guzmán, Cirujano Videla, Sur de Iquique | Cerro Esmeralda |
+| Alto Hospicio | Dr. Héctor Reyno Gutiérrez, Dr. Yandry Añazco Montero, Pedro Pulgar Melgarejo | El Boro, La Tortuga |
+
+No se cuentan hospitales, urgencias (SAPU, SAR y SUR), postas rurales, centros de salud mental ni centros privados, porque se busca medir la atención primaria habitual.
+
+Límites:
+
+- Un CECOSF es más chico que un CESFAM y tiene menos prestaciones, pero aquí valen lo mismo.
+- El consultorio más cercano puede no ser aquel donde la persona está inscrita.
+- Las 10 ubicaciones no se han contrastado con otra fuente. Son iguales en las tres versiones de chile-hub revisadas (junio y octubre de 2026), pero todas vienen del mismo listado.
+
+El Minsal también publica una [capa georreferenciada propia](https://www.minsal.cl/ide-minsal-geoportal-catalogo-de-geodatos/); la más reciente es del 12 de junio de 2026.
 
 ### Jardines de Junji e Integra
 
